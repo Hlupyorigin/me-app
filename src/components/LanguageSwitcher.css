@@ -1,0 +1,89 @@
+.language-switcher {
+  display: inline-flex;
+}
+
+.language-switcher--floating {
+  position: fixed;
+  top: calc(24px + env(safe-area-inset-top, 0px));
+  right: calc(24px + env(safe-area-inset-right, 0px));
+  z-index: 12;
+}
+
+.language-switcher--inline {
+  flex-shrink: 0;
+}
+
+.language-switcher__track {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid rgba(214, 179, 74, 0.16);
+  border-radius: 999px;
+  background:
+    linear-gradient(145deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.015)),
+    rgba(0, 0, 0, 0.32);
+  box-shadow:
+    0 8px 24px rgba(0, 0, 0, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(12px);
+}
+
+.language-switcher__thumb {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 3px;
+  width: calc(50% - 3px);
+  border: 1px solid rgba(214, 179, 74, 0.34);
+  border-radius: 999px;
+  background: rgba(214, 179, 74, 0.12);
+  box-shadow:
+    0 0 16px rgba(214, 179, 74, 0.1),
+    inset 0 0 0 1px rgba(214, 179, 74, 0.08);
+  transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+  pointer-events: none;
+}
+
+.language-switcher__track[data-locale='en'] .language-switcher__thumb {
+  transform: translateX(100%);
+}
+
+.language-switcher__option {
+  position: relative;
+  z-index: 1;
+  min-width: 44px;
+  min-height: 30px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: rgba(242, 242, 242, 0.42);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 1.6px;
+  cursor: pointer;
+  transition: color 0.24s ease;
+}
+
+.language-switcher__option:hover,
+.language-switcher__option:focus-visible {
+  color: rgba(244, 239, 225, 0.78);
+}
+
+.language-switcher__option.active {
+  color: #f4efe1;
+}
+
+@media (max-width: 560px) {
+  .language-switcher--floating {
+    top: calc(16px + env(safe-area-inset-top, 0px));
+    right: calc(16px + env(safe-area-inset-right, 0px));
+  }
+
+  .language-switcher__option {
+    min-width: 40px;
+    padding: 0 10px;
+  }
+}
