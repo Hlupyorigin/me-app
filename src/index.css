@@ -191,6 +191,8 @@ body {
   color: rgba(242, 242, 242, 0.54);
   font-size: 15px;
   line-height: 1.65;
+  justify-self: center;
+  text-align: center;
 }
 
 .maintenance-unlock {
