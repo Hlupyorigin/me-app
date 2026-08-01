@@ -974,6 +974,19 @@
   border-color: rgba(214, 179, 74, 0.18);
 }
 
+.area-workspace .finance-command__actions button,
+.area-workspace .finance-review__actions button:last-child {
+  background: var(--ws-accent);
+}
+
+.area-workspace .finance-command__error button {
+  color: var(--ws-accent);
+}
+
+.area-workspace .finance-review {
+  border-color: color-mix(in srgb, var(--ws-accent) 18%, transparent);
+}
+
 .finance-review__list,
 .finance-ledger {
   display: grid;
@@ -1110,6 +1123,60 @@
   color: rgba(242, 242, 242, 0.42);
   font-size: 13px;
   line-height: 1.6;
+}
+
+.task-row {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.025);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.task-row__check {
+  display: inline-flex;
+  width: 18px;
+  height: 18px;
+  border: 1px solid color-mix(in srgb, var(--ws-accent) 46%, transparent);
+  border-radius: 5px;
+  background: transparent;
+}
+
+.task-row[data-done='true'] .task-row__check {
+  background: var(--ws-accent);
+  border-color: var(--ws-accent);
+}
+
+.task-row[data-done='true'] strong {
+  color: rgba(242, 242, 242, 0.42);
+  text-decoration: line-through;
+}
+
+.task-row__check--disabled {
+  opacity: 0.5;
+}
+
+.task-row strong {
+  color: #f4efe1;
+  font-weight: 500;
+}
+
+.task-row span {
+  justify-self: end;
+  color: rgba(242, 242, 242, 0.42);
+  font-size: 12px;
+}
+
+.finance-review .task-row {
+  cursor: default;
 }
 
 @keyframes dashboard-reveal {

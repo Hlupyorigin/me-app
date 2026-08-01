@@ -1,5 +1,5 @@
 import { readDb, writeDb } from './store.js'
-import type { Database, FinanceTransaction, ProfileSettings, Session, StoredUser } from './types.js'
+import type { Database, FinanceTransaction, ProfileSettings, Session, StoredUser, Task } from './types.js'
 
 type SupabaseUserRow = {
   access_name: string
@@ -31,6 +31,16 @@ type SupabaseFinanceRow = {
   label: string
   source_text: string
   type: 'income' | 'expense'
+  user_id: string
+}
+
+type SupabaseTaskRow = {
+  created_at: string
+  done: boolean
+  due_date: string | null
+  id: string
+  source_text: string
+  title: string
   user_id: string
 }
 
@@ -120,6 +130,30 @@ function toFinanceRow(transaction: FinanceTransaction): SupabaseFinanceRow {
   }
 }
 
+function toTask(row: SupabaseTaskRow): Task {
+  return {
+    id: row.id,
+    userId: row.user_id,
+    title: row.title,
+    dueDate: row.due_date,
+    done: row.done,
+    sourceText: row.source_text,
+    createdAt: row.created_at,
+  }
+}
+
+function toTaskRow(task: Task): SupabaseTaskRow {
+  return {
+    id: task.id,
+    user_id: task.userId,
+    title: task.title,
+    due_date: task.dueDate,
+    done: task.done,
+    source_text: task.sourceText,
+    created_at: task.createdAt,
+  }
+}
+
 async function supabaseRequest<T>(path: string, init?: RequestInit): Promise<T> {
   if (!supabaseUrl || !supabaseServiceRoleKey) {
     throw new Error('supabase_not_configured')
@@ -152,6 +186,7 @@ function readLocalDb(): Required<Database> {
     sessions: db.sessions,
     profiles: db.profiles ?? [],
     financeTransactions: db.financeTransactions ?? [],
+    tasks: db.tasks ?? [],
   }
 }
 
@@ -313,4 +348,70 @@ export async function insertFinanceTransactions(transactions: FinanceTransaction
   db.financeTransactions = [...transactions, ...db.financeTransactions]
   writeLocalDb(db)
   return transactions
+}
+
+export async function listTasks(userId: string) {
+  if (useSupabase) {
+    const rows = await supabaseRequest<SupabaseTaskRow[]>(
+      `tasks?user_id=eq.${encodeURIComponent(userId)}&order=done.asc,due_date.asc.nullslast,created_at.desc`,
+    )
+
+    return rows.map(toTask)
+  }
+
+  return readLocalDb()
+    .tasks
+    .filter((task) => task.userId === userId)
+    .sort((left, right) => {
+      if (left.done !== right.done) {
+        return left.done ? 1 : -1
+      }
+
+      return (left.dueDate ?? '9999-99-99').localeCompare(right.dueDate ?? '9999-99-99')
+    })
+}
+
+export async function insertTasks(tasks: Task[]) {
+  if (tasks.length === 0) {
+    return []
+  }
+
+  if (useSupabase) {
+    const rows = await supabaseRequest<SupabaseTaskRow[]>('tasks', {
+      method: 'POST',
+      headers: {
+        Prefer: 'return=representation',
+      },
+      body: JSON.stringify(tasks.map(toTaskRow)),
+    })
+
+    return rows.map(toTask)
+  }
+
+  const db = readLocalDb()
+  db.tasks = [...tasks, ...db.tasks]
+  writeLocalDb(db)
+  return tasks
+}
+
+export async function setTaskDone(userId: string, taskId: string, done: boolean) {
+  if (useSupabase) {
+    await supabaseRequest<null>(
+      `tasks?id=eq.${encodeURIComponent(taskId)}&user_id=eq.${encodeURIComponent(userId)}`,
+      {
+        method: 'PATCH',
+        headers: {
+          Prefer: 'return=minimal',
+        },
+        body: JSON.stringify({ done }),
+      },
+    )
+    return
+  }
+
+  const db = readLocalDb()
+  db.tasks = db.tasks.map((task) =>
+    task.id === taskId && task.userId === userId ? { ...task, done } : task,
+  )
+  writeLocalDb(db)
 }

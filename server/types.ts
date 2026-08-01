@@ -40,6 +40,16 @@ export type FinanceTransaction = {
   createdAt: string
 }
 
+export type Task = {
+  id: string
+  userId: string
+  title: string
+  dueDate: string | null
+  done: boolean
+  sourceText: string
+  createdAt: string
+}
+
 export type AuthErrorCode =
   | 'fill_all_fields'
   | 'password_too_short'
@@ -51,6 +61,7 @@ export type AuthErrorCode =
 export type Database = {
   financeTransactions?: FinanceTransaction[]
   profiles?: ProfileSettings[]
+  tasks?: Task[]
   users: StoredUser[]
   sessions: Session[]
 }

@@ -1,17 +1,6 @@
-type GeminiPart = {
-  text?: string
-}
+import { callGeminiJson, stripJsonFences } from './gemini.js'
 
-type GeminiResponse = {
-  candidates?: Array<{
-    content?: {
-      parts?: GeminiPart[]
-    }
-  }>
-  error?: {
-    message?: string
-  }
-}
+export { classifyGeminiError } from './gemini.js'
 
 type ParsedTransaction = {
   amount: number
@@ -25,8 +14,6 @@ type ParsedFinance = {
   summary: string
   transactions: ParsedTransaction[]
 }
-
-const GEMINI_MODEL = process.env.GEMINI_MODEL ?? 'gemini-3.5-flash-lite'
 
 function todayIsoDate() {
   return new Date().toISOString().slice(0, 10)
@@ -45,16 +32,6 @@ function buildPrompt(text: string, locale: string) {
     `Locale: ${locale}`,
     `User text: ${text}`,
   ].join('\n')
-}
-
-function parseJsonText(text: string): ParsedFinance {
-  const cleaned = text
-    .trim()
-    .replace(/^```json\s*/i, '')
-    .replace(/^```\s*/i, '')
-    .replace(/\s*```$/i, '')
-
-  return JSON.parse(cleaned) as ParsedFinance
 }
 
 function normalizeParsedFinance(parsed: ParsedFinance): ParsedFinance {
@@ -81,81 +58,8 @@ function normalizeParsedFinance(parsed: ParsedFinance): ParsedFinance {
 }
 
 export async function parseFinanceWithGemini(apiKey: string, text: string, locale: string) {
-  const response = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(apiKey)}`,
-    {
-      body: JSON.stringify({
-        contents: [
-          {
-            parts: [
-              {
-                text: buildPrompt(text, locale),
-              },
-            ],
-          },
-        ],
-        generationConfig: {
-          response_mime_type: 'application/json',
-        },
-      }),
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      method: 'POST',
-    },
-  )
+  const responseText = await callGeminiJson(apiKey, buildPrompt(text, locale))
+  const parsed = JSON.parse(stripJsonFences(responseText)) as ParsedFinance
 
-  const payload = await response.json().catch(() => null) as GeminiResponse | null
-
-  if (!response.ok) {
-    throw new Error(payload?.error?.message ?? 'gemini_request_failed')
-  }
-
-  const responseText = payload?.candidates?.[0]?.content?.parts
-    ?.map((part) => part.text ?? '')
-    .join('')
-
-  if (!responseText) {
-    throw new Error('gemini_empty_response')
-  }
-
-  return normalizeParsedFinance(parseJsonText(responseText))
-}
-
-export function classifyGeminiError(error: unknown) {
-  const message = error instanceof Error ? error.message : 'gemini_request_failed'
-  const normalized = message.toLowerCase()
-
-  if (normalized.includes('api key not valid') || normalized.includes('invalid api key')) {
-    return {
-      error: 'invalid_gemini_key',
-      message,
-    }
-  }
-
-  if (normalized.includes('permission') || normalized.includes('api has not been used')) {
-    return {
-      error: 'gemini_key_permission',
-      message,
-    }
-  }
-
-  if (normalized.includes('quota') || normalized.includes('rate limit')) {
-    return {
-      error: 'gemini_quota',
-      message,
-    }
-  }
-
-  if (normalized.includes('not found') || normalized.includes('model')) {
-    return {
-      error: 'gemini_model_unavailable',
-      message,
-    }
-  }
-
-  return {
-    error: 'finance_parse_failed',
-    message,
-  }
+  return normalizeParsedFinance(parsed)
 }

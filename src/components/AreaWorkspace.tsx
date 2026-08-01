@@ -4,6 +4,7 @@ import { useLocale } from '../i18n/useLocale'
 import type { UserProfileSettings } from '../lib/profile'
 import { FinanceWorkspace } from './FinanceWorkspace'
 import { LifeAreaIcon } from './LifeAreaIcon'
+import { TasksWorkspace } from './TasksWorkspace'
 
 type AreaWorkspaceProps = {
   area: LifeArea
@@ -11,6 +12,8 @@ type AreaWorkspaceProps = {
   userId: string
   onOpenSettings: () => void
 }
+
+const FUNCTIONAL_AREA_IDS: LifeArea['id'][] = ['finances', 'tasks']
 
 export function AreaWorkspace({
   area,
@@ -20,6 +23,7 @@ export function AreaWorkspace({
 }: AreaWorkspaceProps) {
   const { t } = useLocale()
   const hints = t.workspaceHints[area.id]
+  const isFunctional = FUNCTIONAL_AREA_IDS.includes(area.id)
 
   return (
     <div className="area-workspace" role="tabpanel" data-area={area.id}>
@@ -32,7 +36,7 @@ export function AreaWorkspace({
           <h3>{area.label}</h3>
           <p className="area-workspace__description">{area.description}</p>
         </div>
-        <span className="area-workspace__badge">{t.dashboard.inDevelopment}</span>
+        {!isFunctional && <span className="area-workspace__badge">{t.dashboard.inDevelopment}</span>}
       </div>
 
       {area.id === 'finances' && (
@@ -43,7 +47,15 @@ export function AreaWorkspace({
         />
       )}
 
-      {area.id !== 'finances' && (
+      {area.id === 'tasks' && (
+        <TasksWorkspace
+          profileSettings={profileSettings}
+          userId={userId}
+          onOpenSettings={onOpenSettings}
+        />
+      )}
+
+      {area.id !== 'finances' && area.id !== 'tasks' && (
       <div className="area-workspace__panels">
         <section className="workspace-panel workspace-panel--inputs">
           <div className="workspace-panel__header">

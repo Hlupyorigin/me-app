@@ -31,6 +31,9 @@ export function readDb(): Database {
     return {
       users: Array.isArray(parsed.users) ? parsed.users : [],
       sessions: Array.isArray(parsed.sessions) ? parsed.sessions : [],
+      profiles: Array.isArray(parsed.profiles) ? parsed.profiles : [],
+      financeTransactions: Array.isArray(parsed.financeTransactions) ? parsed.financeTransactions : [],
+      tasks: Array.isArray(parsed.tasks) ? parsed.tasks : [],
     }
   } catch {
     return { ...DEFAULT_DB }

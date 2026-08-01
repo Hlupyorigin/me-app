@@ -114,6 +114,34 @@ export type Translations = {
       quota: string
     }
   }
+  tasks: {
+    aiEntry: string
+    aiUnderstood: string
+    confirm: string
+    done: string
+    emptyState: string
+    ledger: string
+    noDueDate: string
+    openSettings: string
+    parse: string
+    parsing: string
+    pending: string
+    placeholder: string
+    reject: string
+    tellMe: string
+    tellMeHint: string
+    total: string
+    errors: {
+      emptyText: string
+      missingKey: string
+      invalidKey: string
+      keyPermission: string
+      modelUnavailable: string
+      noTasks: string
+      parseFailed: string
+      quota: string
+    }
+  }
   lifeAreas: Record<LifeAreaId, LifeAreaCopy>
   workspaceHints: Record<LifeAreaId, { input: string; output: string }>
   language: {

@@ -7,11 +7,15 @@ import { getAdminCookie, getAdminStatus, isAdminUnlocked, unlockAdmin } from './
 import {
   getProfileSettings,
   insertFinanceTransactions,
+  insertTasks,
   listFinanceTransactions,
+  listTasks,
+  setTaskDone,
   upsertProfileSettings,
 } from './db.js'
 import { classifyGeminiError, parseFinanceWithGemini } from './finance.js'
-import type { FinanceTransaction } from './types.js'
+import { parseTasksWithGemini } from './tasks.js'
+import type { FinanceTransaction, Task } from './types.js'
 
 type FinanceTransactionInput = {
   amount?: unknown
@@ -19,6 +23,11 @@ type FinanceTransactionInput = {
   date?: unknown
   label?: unknown
   type?: unknown
+}
+
+type TaskInput = {
+  dueDate?: unknown
+  title?: unknown
 }
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
@@ -217,6 +226,74 @@ export function createApp() {
 
     try {
       const result = await parseFinanceWithGemini(cleanApiKey, cleanText, String(locale ?? 'sk'))
+      res.json(result)
+    } catch (error) {
+      res.status(502).json(classifyGeminiError(error))
+    }
+  })
+
+  app.get('/api/tasks', async (req, res) => {
+    const user = await requireUser(req, res)
+
+    if (!user) {
+      return
+    }
+
+    const tasks = await listTasks(user.id)
+    res.json({ tasks })
+  })
+
+  app.post('/api/tasks', async (req, res) => {
+    const user = await requireUser(req, res)
+
+    if (!user) {
+      return
+    }
+
+    const sourceText = String(req.body?.sourceText ?? '')
+    const inputTasks = (Array.isArray(req.body?.tasks) ? req.body.tasks : []) as TaskInput[]
+    const tasks: Task[] = inputTasks
+      .map((task) => ({
+        id: generateId(),
+        userId: user.id,
+        title: String(task.title ?? '').trim(),
+        dueDate: task.dueDate ? String(task.dueDate) : null,
+        done: false,
+        sourceText,
+        createdAt: new Date().toISOString(),
+      }))
+      .filter((task) => task.title.length > 0)
+
+    const inserted = await insertTasks(tasks)
+    const allTasks = await listTasks(user.id)
+    res.json({ inserted, tasks: allTasks })
+  })
+
+  app.patch('/api/tasks/:id', async (req, res) => {
+    const user = await requireUser(req, res)
+
+    if (!user) {
+      return
+    }
+
+    await setTaskDone(user.id, req.params.id, Boolean(req.body?.done))
+    const tasks = await listTasks(user.id)
+    res.json({ tasks })
+  })
+
+  app.post('/api/tasks/parse', async (req, res) => {
+    const { apiKey, locale, text } = req.body ?? {}
+    const envApiKey = process.env.GEMINI_API_KEY?.trim()
+    const cleanApiKey = envApiKey || String(apiKey ?? '').trim()
+    const cleanText = String(text ?? '').trim()
+
+    if (!cleanApiKey || !cleanText) {
+      res.status(400).json({ error: 'missing_task_parse_input' })
+      return
+    }
+
+    try {
+      const result = await parseTasksWithGemini(cleanApiKey, cleanText, String(locale ?? 'sk'))
       res.json(result)
     } catch (error) {
       res.status(502).json(classifyGeminiError(error))
