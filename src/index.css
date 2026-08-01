@@ -93,70 +93,55 @@ body {
   font-weight: 400;
 }
 
-.maintenance-cone {
+.maintenance-orbit {
   position: relative;
-  width: min(180px, 42vw);
-  height: min(190px, 46vw);
-  margin: 2px 0 4px;
-  filter: drop-shadow(0 30px 36px rgba(0, 0, 0, 0.42));
+  width: min(176px, 42vw);
+  height: min(176px, 42vw);
+  margin: 6px 0 10px;
+  filter: drop-shadow(0 20px 30px rgba(0, 0, 0, 0.4));
 }
 
-.maintenance-cone__halo {
+.maintenance-orbit__ring {
   position: absolute;
-  left: 50%;
-  bottom: 12px;
-  width: 180px;
-  height: 28px;
+  inset: 0;
+  border: 1px solid transparent;
   border-radius: 50%;
-  background: radial-gradient(ellipse, rgba(214, 179, 74, 0.2), transparent 70%);
-  transform: translateX(-50%);
 }
 
-.maintenance-cone__body {
+.maintenance-orbit__ring--outer {
+  border-top-color: rgba(214, 179, 74, 0.8);
+  border-right-color: rgba(214, 179, 74, 0.32);
+  border-bottom-color: rgba(214, 179, 74, 0.1);
+  animation: maintenance-spin 9s linear infinite;
+}
+
+.maintenance-orbit__ring--inner {
+  inset: 21%;
+  border-bottom-color: rgba(244, 239, 225, 0.6);
+  border-left-color: rgba(244, 239, 225, 0.22);
+  animation: maintenance-spin-reverse 6.5s linear infinite;
+}
+
+.maintenance-orbit__core {
   position: absolute;
-  left: 50%;
-  bottom: 28px;
-  width: 116px;
-  height: 142px;
-  clip-path: polygon(50% 0, 100% 100%, 0 100%);
-  background:
-    linear-gradient(90deg, rgba(255, 255, 255, 0.16), transparent 30%),
-    linear-gradient(145deg, #e8a87c 0%, #d6b34a 44%, #9b6d28 100%);
-  transform: translateX(-50%);
+  inset: 42%;
+  border-radius: 50%;
+  background: radial-gradient(circle, #f4efe1 0%, #d6b34a 62%, transparent 100%);
+  box-shadow: 0 0 26px 6px rgba(214, 179, 74, 0.4);
+  animation: maintenance-pulse 3.2s ease-in-out infinite;
 }
 
-.maintenance-cone__stripe {
+.maintenance-orbit__particle {
   position: absolute;
+  top: 50%;
   left: 50%;
-  height: 16px;
-  border-radius: 999px;
-  background: rgba(244, 239, 225, 0.86);
-  box-shadow: 0 0 18px rgba(244, 239, 225, 0.12);
-  transform: translateX(-50%) rotate(-1deg);
-}
-
-.maintenance-cone__stripe--top {
-  top: 72px;
-  width: 58px;
-}
-
-.maintenance-cone__stripe--bottom {
-  top: 119px;
-  width: 92px;
-}
-
-.maintenance-cone__base {
-  position: absolute;
-  left: 50%;
-  bottom: 16px;
-  width: 156px;
-  height: 26px;
-  border: 1px solid rgba(214, 179, 74, 0.22);
-  border-radius: 8px;
-  background:
-    linear-gradient(90deg, rgba(255, 255, 255, 0.1), transparent 34%),
-    rgba(18, 16, 12, 0.96);
-  transform: translateX(-50%) perspective(80px) rotateX(14deg);
+  width: 6px;
+  height: 6px;
+  margin: -3px;
+  border-radius: 50%;
+  background: #f4efe1;
+  box-shadow: 0 0 12px 3px rgba(244, 239, 225, 0.55);
+  animation: maintenance-orbit-particle 9s linear infinite;
 }
 
 .maintenance-copy {
@@ -252,6 +237,41 @@ body {
 
   to {
     transform: rotate(-3deg) translateX(18px);
+  }
+}
+
+@keyframes maintenance-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes maintenance-spin-reverse {
+  to {
+    transform: rotate(-360deg);
+  }
+}
+
+@keyframes maintenance-pulse {
+  0%,
+  100% {
+    transform: scale(0.92);
+    opacity: 0.85;
+  }
+
+  50% {
+    transform: scale(1.06);
+    opacity: 1;
+  }
+}
+
+@keyframes maintenance-orbit-particle {
+  from {
+    transform: rotate(0deg) translateX(85px) rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg) translateX(85px) rotate(-360deg);
   }
 }
 

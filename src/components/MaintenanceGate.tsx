@@ -62,12 +62,11 @@ export function MaintenanceGate({ children }: MaintenanceGateProps) {
           <b>.</b>
         </div>
 
-        <div className="maintenance-cone" aria-hidden="true">
-          <span className="maintenance-cone__halo" />
-          <span className="maintenance-cone__body" />
-          <span className="maintenance-cone__stripe maintenance-cone__stripe--top" />
-          <span className="maintenance-cone__stripe maintenance-cone__stripe--bottom" />
-          <span className="maintenance-cone__base" />
+        <div className="maintenance-orbit" aria-hidden="true">
+          <span className="maintenance-orbit__ring maintenance-orbit__ring--outer" />
+          <span className="maintenance-orbit__ring maintenance-orbit__ring--inner" />
+          <span className="maintenance-orbit__core" />
+          <span className="maintenance-orbit__particle" />
         </div>
 
         <div className="maintenance-copy">
